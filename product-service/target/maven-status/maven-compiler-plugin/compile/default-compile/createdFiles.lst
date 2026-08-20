@@ -1,0 +1,13 @@
+com\ecommerce\productservice\service\ProductService.class
+com\ecommerce\productservice\exception\BadRequestException.class
+com\ecommerce\productservice\dto\ProductResponseDto.class
+com\ecommerce\productservice\model\Product.class
+com\ecommerce\productservice\seeder\ProductDataSeeder.class
+com\ecommerce\productservice\dto\ProductRequestDto.class
+com\ecommerce\productservice\dto\ErrorDetails.class
+com\ecommerce\productservice\seeder\ProductDataSeeder$1.class
+com\ecommerce\productservice\ProductServiceApplication.class
+com\ecommerce\productservice\exception\GlobalExceptionHandler.class
+com\ecommerce\productservice\repository\ProductRepository.class
+com\ecommerce\productservice\exception\ResourceNotFoundException.class
+com\ecommerce\productservice\controller\ProductController.class

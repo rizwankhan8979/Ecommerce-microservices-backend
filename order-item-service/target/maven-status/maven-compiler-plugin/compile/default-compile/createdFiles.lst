@@ -1,0 +1,13 @@
+com\ecommerce\orderitemservice\client\ProductClient.class
+com\ecommerce\orderitemservice\OrderItemServiceApplication.class
+com\ecommerce\orderitemservice\dto\ErrorDetails.class
+com\ecommerce\orderitemservice\controller\OrderItemController.class
+com\ecommerce\orderitemservice\dto\ProductDto.class
+com\ecommerce\orderitemservice\dto\OrderItemResponseDto.class
+com\ecommerce\orderitemservice\model\OrderItem.class
+com\ecommerce\orderitemservice\dto\OrderItemRequestDto.class
+com\ecommerce\orderitemservice\repository\OrderItemRepository.class
+com\ecommerce\orderitemservice\exception\GlobalExceptionHandler.class
+com\ecommerce\orderitemservice\exception\ResourceNotFoundException.class
+com\ecommerce\orderitemservice\exception\BadRequestException.class
+com\ecommerce\orderitemservice\service\OrderItemService.class

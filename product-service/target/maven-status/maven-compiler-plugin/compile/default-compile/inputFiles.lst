@@ -1,0 +1,12 @@
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\exception\GlobalExceptionHandler.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\ProductServiceApplication.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\seeder\ProductDataSeeder.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\controller\ProductController.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\exception\ResourceNotFoundException.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\service\ProductService.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\exception\BadRequestException.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\dto\ProductResponseDto.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\repository\ProductRepository.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\model\Product.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\dto\ProductRequestDto.java
+C:\Users\dell\OneDrive\Desktop\Ecommerse_Microservices\product-service\src\main\java\com\ecommerce\productservice\dto\ErrorDetails.java
