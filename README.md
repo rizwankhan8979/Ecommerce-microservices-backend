@@ -1,131 +1,193 @@
-# 🛒 E-Commerce Microservices Backend
+# 🛒 Enterprise E-Commerce Microservices Backend
 
-A scalable, fault-tolerant, and distributed **E-Commerce Backend System** built using **Java 17**, **Spring Boot 3**, and **Spring Cloud Microservices Architecture**. It features dynamic service discovery, centralized API Gateway with custom reactive JWT authentication, Razorpay payment processing, and automated email notifications.
+A production-ready, highly scalable, and distributed **E-Commerce Microservices System** built using **Java 17**, **Spring Boot 3**, and **Spring Cloud**. 
+
+This system demonstrates real-world software engineering practices including **Service Discovery (Eureka)**, **Centralized API Gateway Pattern**, **JWT-based Reactive Security**, **Declarative Inter-Service Communication (OpenFeign)**, **Razorpay Payment Integration**, **Async Email Notifications**, and **Real-time Observability (Spring Boot Admin)**.
 
 ---
 
-## 🏗️ Architecture Overview
+## 📸 Architecture & Data Flow Diagram
 
 ```
-                        +----------------------+
-                        |   React Frontend     |
-                        +----------+-----------+
-                                   |
-                                   v
-                        +----------------------+
-                        |   API Gateway        | (Port: 3333)
-                        | (JWT Auth & Routing) |
-                        +----------+-----------+
-                                   |
-           +-----------------------+-----------------------+
-           |                       |                       |
-           v                       v                       v
-  +------------------+    +------------------+    +------------------+
-  |   User Service   |    | Product Service  |    |  Order Service   |
-  |  (Auth, JWT, OTP)|    | (Catalog & Stock)|    | (Cart & Checkout)|
-  +--------+---------+    +------------------+    +--------+---------+
-           |                                               |
-           |                                               v
-           |                                      +------------------+
-           |                                      |Payment Service   |
-           |                                      | (Razorpay SDK)   |
-           |                                      +--------+---------+
-           |                                               |
-           v                                               v
-  +------------------------------------------------------------------+
-  |              Notification Service (JavaMailSender)               |
-  +------------------------------------------------------------------+
+                                    +-----------------------+
+                                    |   React 19 Frontend   |
+                                    +-----------+-----------+
+                                                | HTTP Requests
+                                                v
+                                    +-----------------------+
+                                    |   API Gateway Server  | (Port: 3333)
+                                    | (JWT Filter & Routing)|
+                                    +-----------+-----------+
+                                                |
+               +--------------------------------+--------------------------------+
+               |                                |                                |
+               v                                v                                v
+    +--------------------+            +--------------------+            +--------------------+
+    |    User Service    |            |  Product Service   |            |   Order Service    |
+    | (Spring Security6) |            | (Inventory Catalog)|            | (Order Management) |
+    +----------+---------+            +--------------------+            +----------+---------+
+               |                                                                   |
+               |                                                                   v
+               |                                                        +--------------------+
+               |                                                        |  Order Item Service|
+               |                                                        | (Item Persistence) |
+               |                                                        +--------------------+
+               |                                                                   |
+               |                                                                   v
+               |                                                        +--------------------+
+               |                                                        |  Payment Gateway   |
+               |                                                        |   (Razorpay SDK)   |
+               |                                                        +----------+---------+
+               |                                                                   |
+               v                                                                   v
+    +----------------------------------------------------------------------------------------+
+    |                         Notification Service (JavaMailSender)                          |
+    +----------------------------------------------------------------------------------------+
 
-                         +-------------------+
-                         |   Eureka Server   | (Port: 8761 - Service Registry)
-                         +-------------------+
-                         |   Admin Server    | (Port: 1111 - Health & Metrics)
-                         +-------------------+
-```
-
----
-
-## 🚀 Key Microservices Breakdown
-
-| Service Name | Port | Key Features |
-| :--- | :--- | :--- |
-| **EurekaServer** | `8761` | Centralized Service Registry & Dynamic Service Discovery (`@EnableEurekaServer`) |
-| **ApiGatewayServer** | `3333` | Central entry point, Reactive CORS, Custom `JwtGatewayFilter` RBAC & Request Header Mutation |
-| **AdminServer** | `1111` | Real-time health monitoring & cluster metrics via Spring Boot Admin & Actuator |
-| **user-service** | Dynamic | User & Admin Registration, Spring Security 6 + JWT auth, OTP Email verification |
-| **product-service** | Dynamic | Inventory catalog management, search, and role-protected CRUD APIs |
-| **order-service** | Dynamic | Distributed order placement lifecycle, cost computation, and OpenFeign inter-service orchestration |
-| **order-item-service**| Dynamic | Line-item order breakdown management and persistence |
-| **paymentGateway** | Dynamic | Razorpay Java SDK integration, transaction receipt generation, and order status sync |
-| **NotificationService**| Dynamic | Centralized Async Email delivery for OTP and payment confirmation receipts |
-
----
-
-## 🛠️ Tech Stack & Dependencies
-
-* **Core & Framework**: Java 17, Spring Boot 3.2.3 / 3.5.5
-* **Spring Cloud**:
-  * **Spring Cloud Netflix Eureka Client/Server** (Service Registry)
-  * **Spring Cloud Gateway** (Reactive Gateway Filter)
-  * **Spring Cloud OpenFeign** (Declarative REST Clients)
-* **Security & Authentication**: Spring Security 6, JJWT (`io.jsonwebtoken 0.12.3`), Role-Based Access Control (`ROLE_ADMIN`, `ROLE_USER`)
-* **Database & Persistence**: MySQL Database, Spring Data JPA, Hibernate ORM
-* **Payment Gateway**: Razorpay Java SDK (`1.4.8`)
-* **Notifications**: Spring Starter Mail (`JavaMailSender` SMTP)
-* **Monitoring & Actuator**: Spring Boot Admin (`de.codecentric 3.2.3`), Spring Boot Actuator
-
----
-
-## 🔒 Centralized Gateway Security & RBAC
-
-The API Gateway intercepts all requests and enforces authentication & role permissions before forwarding traffic to downstream services:
-
-* **Public Routes**: `/user/login`, `/user/registernormaluser`, `/user/send-otp`, `/product/getall`, `/product/get/**`
-* **Admin Protected Routes**: `/product/add`, `/product/update/**`, `/product/delete/**`, `/user/getall`, `/order/getall`
-* **Authenticated User Routes**: `/order/place`, `/order/user/**`, `/api/payment/**`
-* **Header Enrichment**: Gateway extracts JWT claims and appends headers down the chain:
-  * `X-User-Id`
-  * `X-User-Email`
-  * `X-User-Role`
-
----
-
-## 💻 How to Run Locally
-
-### 1. Prerequisites
-* **Java 17** installed
-* **Maven 3.8+** installed
-* **MySQL Server** running on `localhost:3306`
-
-### 2. Startup Sequence
-Run services in the following order:
-
-```bash
-# 1. Start Eureka Registry
-cd EurekaServer && mvn spring-boot:run
-
-# 2. Start Admin Server
-cd AdminServer && mvn spring-boot:run
-
-# 3. Start Core Services
-cd user-service && mvn spring-boot:run
-cd product-service && mvn spring-boot:run
-cd order-service && mvn spring-boot:run
-cd order-item-service && mvn spring-boot:run
-cd paymentGateway && mvn spring-boot:run
-cd NotificationService && mvn spring-boot:run
-
-# 4. Start API Gateway
-cd ApiGatewayServer && mvn spring-boot:run
+                        +-------------------+       +-------------------+
+                        |   Eureka Server   |       |   Admin Server    |
+                        | (Port: 8761 - SD) |       | (Port: 1111 - Metrics)
+                        +-------------------+       +-------------------+
 ```
 
 ---
 
-## 📌 Main API Routes (via Gateway `http://localhost:3333`)
+## 🌟 Core Technical Architecture & Design Decisions Explained
 
-* **User Auth**: `POST /user/login`, `POST /user/registernormaluser`, `POST /user/send-otp`
-* **Products**: `GET /product/getall`, `POST /product/add`
-* **Orders**: `POST /order/place`, `GET /order/user/{userId}`
-* **Payments**: `POST /api/payment/create-order`, `POST /api/payment/update-status`
+### 1. Centralized API Gateway & Security (`ApiGatewayServer` - Port 3333)
+* **Why API Gateway Pattern?** Instead of exposing multiple microservice endpoints directly to the frontend, all traffic enters through a single entry point. This eliminates CORS complexities, centralizes logging, and enforces security.
+* **Custom Reactive JWT Gateway Filter (`JwtGatewayFilter`)**:
+  * Intercepts incoming HTTP requests in a non-blocking reactive pipeline (`ServerWebExchange`).
+  * Validates JWT Signature and expiration using `jjwt`.
+  * **Role-Based Access Control (RBAC)**: Checks user roles (`ROLE_ADMIN` vs `ROLE_USER`) against path matchers (`AntPathMatcher`) before granting access to sensitive routes.
+  * **Header Mutation / Context Propagation**: Automatically extracts claims (`email`, `userId`, `role`) from the token and injects custom headers (`X-User-Id`, `X-User-Email`, `X-User-Role`) down to downstream microservices, keeping downstream services stateless and decoupled from JWT validation logic.
+
+### 2. Service Discovery & Registration (`EurekaServer` - Port 8761)
+* **Dynamic Service Location**: Services register dynamically with Netflix Eureka Server upon startup.
+* **Client-Side Load Balancing**: Services resolve each other by application name (e.g., `lb://USER-SERVICE`, `lb://PRODUCT-SERVICE`) instead of hardcoding IP addresses or ports, ensuring horizontal scaling capability.
+
+### 3. User Authentication & Security (`user-service`)
+* **Spring Security 6 Integration**: Implements custom `UserDetailsService`, `PasswordEncoder` (BCrypt), and JWT Token Provider (`JwtService`).
+* **OTP Email Verification Flow**: Generates secure One-Time Passwords (OTPs) stored in MySQL with expiration timestamps. Integrates with `NotificationService` via OpenFeign to send verification codes during user registration and password reset workflows.
+
+### 4. Distributed Order Placement & Inter-Service Orchestration (`order-service`)
+* **Declarative REST Clients (`OpenFeign`)**: Eliminates boilerplate `RestTemplate` code by defining clean Java interfaces annotated with `@FeignClient`.
+* **Step-by-Step Order Lifecycle**:
+  1. **User Validation**: Order service calls `UserClient` to verify customer existence and fetch contact details.
+  2. **Product & Stock Verification**: Iterates over requested items and invokes `ProductClient` to retrieve real-time pricing and stock data.
+  3. **Order Item Creation**: Calls `OrderItemClient` to persist itemized order breakdown.
+  4. **Cost Aggregation**: Calculates final invoice total dynamically.
+  5. **Payment Order Initiation**: Triggers `PaymentClient` to create a Razorpay transaction receipt.
+
+### 5. Real-Time Payment Gateway Integration (`paymentGateway`)
+* **Razorpay Java SDK Integration**: Uses official `RazorpayClient` to create digital payment orders with transaction receipts (`txn_<UUID>`) in INR.
+* **Bi-directional Status Sync**: Upon payment callback/webhook, updates payment status in `PaymentRepository` and invokes `orderClient.updateOrderStatus(orderId, "CONFIRMED")` to synchronously update the order state.
+* **Instant Email Receipts**: Triggers automated HTML payment receipts via `EmailService`.
+
+### 6. Centralized Async Notification Engine (`NotificationService`)
+* **JavaMailSender Engine**: Configured with SMTP parameters for asynchronous dispatch of HTML emails.
+* **Decoupled Architecture**: Serves as a utility service for both `user-service` (OTP dispatch) and `paymentGateway` (transaction success receipts).
+
+### 7. Microservice Monitoring & Observability (`AdminServer` - Port 1111)
+* **Spring Boot Admin & Actuator**: Provides real-time cluster health status, JVM metrics (heap memory, GC pause times, thread counts), environment properties, and HTTP trace logs across all active microservices.
+
+---
+
+## 🗄️ Database Architecture (Database-Per-Service Pattern)
+
+To guarantee high scalability and domain isolation, each microservice maintains its own dedicated database instance:
+
+* `user_db`: Stores user credentials, roles (`ROLE_USER`, `ROLE_ADMIN`), and OTP tokens.
+* `product_db`: Stores product catalog, stock inventory, prices, and categories.
+* `order_db`: Stores main order details, order status (`Pending`, `CONFIRMED`, `CANCELLED`), and timestamps.
+* `order_item_db`: Stores line items associated with orders.
+* `payment_db`: Stores Razorpay `order_id`, `payment_id`, amount, status (`CREATED`, `SUCCESS`, `FAILED`), and timestamps.
+
+---
+
+## 📌 Complete API Endpoint Reference (via Gateway `http://localhost:3333`)
+
+### 🔐 Auth & User Endpoints (`user-service`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/user/registernormaluser` | Public | Register a new customer |
+| `POST` | `/user/registeradminuser` | Admin | Register an admin user |
+| `POST` | `/user/login` | Public | Authenticate user & return JWT token |
+| `POST` | `/user/send-otp` | Public | Trigger OTP email for registration |
+| `POST` | `/user/forgot-password/request` | Public | Initiate password reset OTP |
+
+### 📦 Product Endpoints (`product-service`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/product/getall` | Public | List all available products |
+| `GET` | `/product/get/{id}` | Public | Fetch product by ID |
+| `POST` | `/product/add` | `ROLE_ADMIN` | Add new product to inventory |
+| `PUT` | `/product/update/{id}` | `ROLE_ADMIN` | Update existing product |
+| `DELETE` | `/product/delete/{id}` | `ROLE_ADMIN` | Remove product |
+
+### 🛒 Order Endpoints (`order-service`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/order/place` | `ROLE_USER` / `ROLE_ADMIN` | Place new order with items |
+| `GET` | `/order/user/{userId}` | `ROLE_USER` / `ROLE_ADMIN` | Get order history by User ID |
+| `GET` | `/order/getall` | `ROLE_ADMIN` | Get all platform orders |
+| `PUT` | `/order/update-status/{id}` | `ROLE_ADMIN` / Service | Update order status |
+
+### 💳 Payment Endpoints (`paymentGateway`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/payment/create-order` | Authenticated | Create Razorpay order |
+| `POST` | `/api/payment/update-status` | Authenticated | Update payment status & sync order |
+
+---
+
+## 💻 Local Setup & Installation Guide
+
+### Prerequisites
+* **Java 17 JDK**
+* **Apache Maven 3.8+**
+* **MySQL Database Server** (Running on `localhost:3306`)
+
+### Step-by-Step Execution:
+
+1. **Clone the Repository**:
+   ```bash
+   git clone https://github.com/rizwankhan8979/Ecommerce-microservices-backend.git
+   cd Ecommerce-microservices-backend
+   ```
+
+2. **Configure Database Credentials**:
+   Ensure MySQL database schemas exist and update credentials in `application.properties` files under each service if necessary.
+
+3. **Launch Microservices in Order**:
+
+   * **1. Service Registry (Eureka)**:
+     ```bash
+     cd EurekaServer && mvn spring-boot:run
+     ```
+     *(Verify at `http://localhost:8761`)*
+
+   * **2. Admin Monitoring Server**:
+     ```bash
+     cd AdminServer && mvn spring-boot:run
+     ```
+     *(Verify at `http://localhost:1111`)*
+
+   * **3. Core Business Services**:
+     ```bash
+     # Run each service in separate terminal windows:
+     cd user-service && mvn spring-boot:run
+     cd product-service && mvn spring-boot:run
+     cd order-service && mvn spring-boot:run
+     cd order-item-service && mvn spring-boot:run
+     cd paymentGateway && mvn spring-boot:run
+     cd NotificationService && mvn spring-boot:run
+     ```
+
+   * **4. API Gateway**:
+     ```bash
+     cd ApiGatewayServer && mvn spring-boot:run
+     ```
+     *(Access points through Gateway at `http://localhost:3333`)*
 
 ---
