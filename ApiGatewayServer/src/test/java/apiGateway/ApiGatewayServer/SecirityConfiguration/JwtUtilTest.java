@@ -16,11 +16,11 @@ public class JwtUtilTest {
 
     private JwtUtil jwtUtil;
 
-    private final String SECRET = "MY_VERY_LONG_SECRET_KEY_FOR_JWT_SECURITY_AUTHENTICATION_123456789";
+    private final String SECRET = java.util.UUID.randomUUID().toString() + java.util.UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
-        jwtUtil = new JwtUtil();
+        jwtUtil = new JwtUtil(SECRET);
     }
 
     private String generateTestToken(String subject, String role, long durationMillis) {
