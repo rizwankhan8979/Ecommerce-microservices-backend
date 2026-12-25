@@ -42,7 +42,7 @@ public class UserService {
     @Autowired
     private NotificationClient notificationClient;
 
-    @Value("${app.admin.secret-key:MY_SUPER_SECRET_ADMIN_KEY_12345}")
+    @Value("${app.admin.secret-key}")
     private String configuredAdminSecretKey;
 
     // 1. Send Registration OTP
