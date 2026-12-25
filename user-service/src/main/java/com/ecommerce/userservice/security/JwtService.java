@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -18,7 +19,11 @@ import java.util.stream.Collectors;
 @Service
 public class JwtService {
 
-    private static final String SECRET = "MY_VERY_LONG_SECRET_KEY_FOR_JWT_SECURITY_AUTHENTICATION_123456789";
+    private final String SECRET;
+
+    public JwtService(@Value("${jwt.secret}") String secret) {
+        this.SECRET = secret;
+    }
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
