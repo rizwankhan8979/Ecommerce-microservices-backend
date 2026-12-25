@@ -3,6 +3,7 @@ package apiGateway.ApiGatewayServer.SecirityConfiguration;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -12,7 +13,11 @@ import java.nio.charset.StandardCharsets;
 public class JwtUtil {
 
     // MUST match user-service Secret Key exactly!
-    private final String SECRET = "MY_VERY_LONG_SECRET_KEY_FOR_JWT_SECURITY_AUTHENTICATION_123456789";
+    private final String SECRET;
+
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this.SECRET = secret;
+    }
 
     private SecretKey getSignKey() {
         return Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
